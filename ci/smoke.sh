@@ -6,7 +6,12 @@ sudo chmod 666 /dev/kvm
 sudo apt-get update -qq
 sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxrandr2 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxdamage1
 sdkmanager --install "emulator" "platform-tools" "system-images;android-34;default;x86_64" >/dev/null
-echo no | avdmanager create avd -n zhilly -k "system-images;android-34;default;x86_64" --device pixel_5 --force
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd_path="$ANDROID_AVD_HOME/zhilly.avd"
+echo no | avdmanager create avd -n zhilly -k "system-images;android-34;default;x86_64" --device pixel_5 --path "$avd_path" --force
+test -s "$avd_path/config.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avd_path" > "$ANDROID_AVD_HOME/zhilly.ini"
 adb start-server
 emulator -list-avds
 cleanup(){
@@ -29,6 +34,7 @@ for gpu in swiftshader software; do
     sleep 2
 done
 "$booted" || exit 1
+timeout 40 adb shell 'until pm path android >/dev/null; do sleep 1; done'
 adb shell wm dismiss-keyguard
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -42,7 +48,7 @@ snapshot(){
     adb exec-out screencap -p > "screenshots/$1.png"
     adb shell uiautomator dump /sdcard/screen.xml
     adb exec-out cat /sdcard/screen.xml > /tmp/view.xml
-    grep -q "$2" /tmp/view.xml
+    grep -q "$2" /tmp/view.xml || { cat /tmp/view.xml; exit 1; }
 }
 tap(){
     read -r x y < <(python3 - "$1" <<'PY'
