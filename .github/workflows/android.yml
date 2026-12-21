@@ -1,0 +1,51 @@
+name: Zhilly Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: lostromb/concentus
+          ref: 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5
+          path: codec
+          sparse-checkout: Java/Concentus/src/main/java
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Test and assemble
+        run: gradle --console=plain testDebugUnitTest assembleDebug
+      - name: Verify APK
+        run: |
+          cp "$(find build/outputs/apk/debug -name '*.apk' -print -quit)" Zhilly.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Zhilly.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Zhilly.apk | head -n 15
+          sha256sum Zhilly.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zhilly-Android
+          path: Zhilly.apk
+          if-no-files-found: error
+      - name: Check Android startup and controls
+        timeout-minutes: 9
+        run: bash ci/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI
+          path: screenshots/
+          if-no-files-found: ignore
