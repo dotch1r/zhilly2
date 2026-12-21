@@ -92,8 +92,12 @@ tap Ayarlar
 snapshot settings2 "Masaüstü"
 tap "Masaüstü"
 sleep 2
+adb shell uiautomator dump /sdcard/screen.xml
+adb exec-out cat /sdcard/screen.xml > /tmp/view.xml
+if grep -q 'immersive_cling' /tmp/view.xml; then tap "GOT IT"; fi
+sleep 1
 adb exec-out screencap -p > screenshots/desk.png
-adb shell input keyevent 4
+adb shell input swipe 520 1070 520 1070 1000
 sleep 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
@@ -118,5 +122,5 @@ adb shell input keyevent 3
 sleep 2
 adb exec-out screencap -p > screenshots/bubble.png
 adb shell dumpsys activity services dev.dotch.zhilly.v2 > /tmp/service.txt
-grep -q 'zhilly.Island' /tmp/service.txt
+grep -q 'zhilly.Island' /tmp/service.txt || { cat /tmp/service.txt; exit 1; }
 adb shell pidof dev.dotch.zhilly.v2
