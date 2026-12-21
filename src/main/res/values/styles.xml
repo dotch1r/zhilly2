@@ -5,5 +5,14 @@
         <item name="android:statusBarColor">#080C13</item>
         <item name="android:navigationBarColor">#080C13</item>
         <item name="android:fontFamily">sans</item>
+        <item name="android:alertDialogTheme">@style/Sheet</item>
+    </style>
+    <style name="Sheet" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/sheet</item>
+        <item name="android:colorAccent">#6FF5DC</item>
+        <item name="android:textColorPrimary">#F5F9FF</item>
+        <item name="android:textColorSecondary">#AFBED1</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+        <item name="android:windowMinWidthMajor">55%</item>
     </style>
 </resources>

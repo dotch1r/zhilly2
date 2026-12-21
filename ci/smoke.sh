@@ -66,14 +66,17 @@ tap Gör
 snapshot vision "Kamerayla"
 adb shell input keyevent 4
 sleep 1
+snapshot aftervision Telefon
 tap Telefon
 snapshot phone "Feneri"
 adb shell input keyevent 4
 sleep 1
+snapshot afterphone Çevir
 tap Çevir
 snapshot languages "İngilizce"
 adb shell input keyevent 4
 sleep 1
+snapshot afterlang Ada
 tap Ada
 snapshot island "Yüzen asistan"
 adb shell input keyevent 4

@@ -12,6 +12,7 @@ android {
         versionCode 2
         versionName '2.0'
     }
+    packagingOptions { jniLibs { useLegacyPackaging true } }
     sourceSets.main.java.srcDir 'codec/Java/Concentus/src/main/java'
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
