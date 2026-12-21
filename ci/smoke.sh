@@ -15,7 +15,7 @@ printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avd_path" > "$AN
 adb start-server
 emulator -list-avds
 cleanup(){
-    tail -35 /tmp/emulator.log || true
+    grep -E "ERROR|Boot completed" /tmp/emulator.log || true
     timeout 5 adb logcat -b crash -d || true
     timeout 5 adb emu kill || true
 }
@@ -72,6 +72,6 @@ adb shell settings put system user_rotation 1
 sleep 2
 snapshot landscape "Gönder"
 tap Notlar
-snapshot notes "Kaydet"
+snapshot notes "KAYDET"
 adb shell input keyevent 4
 adb shell pidof dev.dotch.zhilly
