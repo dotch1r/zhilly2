@@ -1,6 +1,7 @@
 package dev.dotch.zhilly;
 
 import android.media.*;
+import android.media.audiofx.*;
 import android.os.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -40,6 +41,8 @@ final class Voice {
         int gen = input.incrementAndGet();
         recorder.execute(() -> {
             AudioRecord mic=null;
+            NoiseSuppressor ns=null;
+            AcousticEchoCanceler echo=null;
             try {
                 if (gen!=input.get()) return;
                 OpusEncoder enc = new OpusEncoder(16000,1,OpusApplication.OPUS_APPLICATION_VOIP);
@@ -49,6 +52,16 @@ final class Voice {
                 mic = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,
                     AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min*2,7680));
                 if (gen!=input.get()) return;
+                try {
+                    if(NoiseSuppressor.isAvailable()) {
+                        ns=NoiseSuppressor.create(mic.getAudioSessionId());
+                        if(ns!=null) ns.setEnabled(true);
+                    }
+                    if(AcousticEchoCanceler.isAvailable()) {
+                        echo=AcousticEchoCanceler.create(mic.getAudioSessionId());
+                        if(echo!=null) echo.setEnabled(true);
+                    }
+                } catch(RuntimeException ignored) {}
                 mic.startRecording();
                 if (mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException();
                 short[] frame = new short[960];
@@ -73,6 +86,8 @@ final class Voice {
             } catch(Exception e) {
                 main.post(() -> { if(gen==input.get()) callback.error("Mikrofon başlatılamadı. İzni ve diğer ses uygulamalarını kontrol et."); });
             } finally {
+                if(ns!=null) ns.release();
+                if(echo!=null) echo.release();
                 if(mic!=null) mic.release();
             }
         });
@@ -103,7 +118,7 @@ final class Voice {
                 int n=decoder.decode(bytes.toByteArray(),0,bytes.size(),pcm,0,pcm.length,false);
                 meter(pcm,n);
                 for(int pos=0; pos<n && gen==output.get();) {
-                    int len=track.write(pcm,pos,n-pos);
+                    int len=track.write(pcm,pos,Math.min(n-pos,rate/50));
                     if(len<=0) throw new IllegalStateException();
                     written+=len;
                     pos+=len;

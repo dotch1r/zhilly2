@@ -6,13 +6,22 @@ import android.view.View;
 import java.util.Locale;
 
 final class Visor extends View {
-    static final String[] themes={"cyber","classic","jarvis","kitt","matrix","anime","stealth"};
-    static final int[] colors={0xff69f2db,0xff8aceff,0xffffc57d,0xffff5569,0xff68fb99,0xffffa2d8,0xffcad1ec};
+    static final String[] themes={"cyber","classic","jarvis","kitt","matrix","anime","stealth","aurora","pixel","solar","ocean","nova","iris","plasma","luna"};
+    static final int[] colors={0xff69f2db,0xff8aceff,0xffffc57d,0xffff5569,0xff68fb99,0xffffa2d8,0xffcad1ec,0xff9cf8bf,0xffe3fa78,0xffff984f,0xff54c9ff,0xffa891ff,0xff98facf,0xffff72ce,0xffe3edff};
     final MainActivity app;
     final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     int theme;
     String emotion="neutral";
-    float volume;
+    float volume,lookX,lookY,tx,ty;
+    long touched;
+    @Override public boolean onTouchEvent(android.view.MotionEvent e){
+        if(e.getActionMasked()==0 || e.getActionMasked()==2){
+            touched=SystemClock.uptimeMillis();
+            tx=30*(e.getX()/Math.max(1,getWidth())-.5f);
+            ty=26*(e.getY()/Math.max(1,getHeight())-.5f);
+        }
+        return super.onTouchEvent(e);
+    }
     private int lastWidth, lastHeight, lastTheme=-1;
     private Shader glow;
     Visor(MainActivity a) {
@@ -46,6 +55,34 @@ final class Visor extends View {
         if(joy) {
             p.setStrokeWidth(11);p.setStyle(Paint.Style.STROKE);
             c.drawArc(-w,-14,w,25,193,154,false,p);
+        } else if(theme==7 || theme==10 || theme==12 || theme==14){
+            float a=theme==14?28:22;
+            c.drawOval(-a,-30,a,30,p);
+            ink(0xff09111e,255,0);
+            c.drawOval(-a+4,-26,a-4,26,p);
+            ink(color,255,0);
+            if(theme==10 || theme==7) {
+                c.drawRoundRect(-a+5,-3+5*(float)Math.cos(t*3),a-5,23,15,14,p);
+                if(theme==7){ink(0xffb094ff,210,0);c.drawCircle(-2,10,8,p);}
+            }else{
+                c.drawCircle(0,0,theme==12?15:19,p);
+                ink(0xff09111e,255,0);c.drawCircle(theme==12?0:6,theme==12?0:-5,theme==12?10:16,p);
+            }
+            ink(Color.WHITE,235,0);c.drawCircle(-8,-11,4,p);
+        } else if(theme==8){
+            for(int j=-3;j<=3;j++){
+                float size=Math.abs(j)==3?11:19;
+                c.drawRect(-size,j*8-3,size,j*8+3,p);
+            }
+        } else if(theme==9 || theme==11 || theme==13) {
+            int count=theme==9?14:theme==11?4:6;
+            c.rotate(theme==9?t*14:0);
+            for(int j=0;j<count;j++){
+                c.rotate(360f/count);
+                c.drawRoundRect(-3,-32,3,theme==9?-24:-4,3,3,p);
+            }
+            if(theme==9)c.drawCircle(0,0,19,p);
+            if(theme==13){ink(color,190,2);c.drawCircle(0,0,28+3*(float)Math.sin(t*4),p);}
         } else if(theme==2) {
             p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);
             c.drawCircle(0,0,25,p); c.drawArc(-32,-32,32,32,side*t*80,225,false,p);
@@ -95,7 +132,11 @@ final class Visor extends View {
             }
         }
         c.save();
-        c.translate(active?0:5*(float)Math.sin(t*.9f),4*(float)Math.sin(t*1.9));
+        boolean recent=SystemClock.uptimeMillis()-touched<850;
+        lookX+=((recent?tx:active?0:8*(float)Math.sin(t*.86f)+4*(float)Math.sin(t*1.7f))-lookX)*.24f;
+        lookY+=((recent?ty:4*(float)Math.sin(t*1.9))-lookY)*.24f;
+        c.translate(lookX,lookY);
+        if(recent){float pop=1+.08f*(float)Math.sin(Math.min(1,(SystemClock.uptimeMillis()-touched)/400f)*Math.PI);c.scale(pop,pop);}
         float blink=Math.min(1,.07f+Math.abs(t%4.5f-4.2f)*9);
         if(app.mode.equals("thinking") || app.mode.equals("connecting")) c.rotate(6*(float)Math.sin(t*3));
         if(theme==3) {
@@ -116,6 +157,10 @@ final class Visor extends View {
             c.drawLine(j*5,81-height,j*5,81+height,p);
         }
         c.restore();
+        if(app.desk){
+            ink(color,205,0);p.setTextSize(Math.min(w,h)*.042f);p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(app.status.getText().toString(),w*.5f,h*.94f,p);
+        }
         postInvalidateDelayed(active?32:55);
     }
 }

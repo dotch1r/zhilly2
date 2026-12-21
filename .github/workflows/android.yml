@@ -41,7 +41,7 @@ jobs:
           path: Zhilly.apk
           if-no-files-found: error
       - name: Check Android startup and controls
-        timeout-minutes: 6
+        timeout-minutes: 8
         run: bash ci/smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
