@@ -61,9 +61,10 @@ final class Vision {
         }
         try{
             Uri dst=FileProvider.getUriForFile(a,a.getPackageName()+".pictures",photo());
-            a.startActivityForResult(new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-                .putExtra(MediaStore.EXTRA_OUTPUT,dst).setClipData(ClipData.newRawUri("camera",dst))
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION),PHOTO);
+            Intent camera=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,dst);
+            camera.setClipData(ClipData.newRawUri("camera",dst));
+            camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            a.startActivityForResult(camera,PHOTO);
         }catch(Exception e){a.toast("Kamera uygulaması bulunamadı.");}
     }
     void pick(String[] types){

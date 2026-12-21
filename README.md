@@ -1,24 +1,33 @@
-# Zhilly Android
+# Zhilly 2 · Android
 
-[Zhilly-PC](https://github.com/sacriphanius/Zhilly-PC/tree/14618c55a5d162bc8247e80acb0836f8a076d7e9) projesinin Android 8.0 ve üstü için bağımsız Türkçe uyarlaması. Bu depo artık telefon ve tablet uygulamasını içerir. Önceki donanım projesi Git geçmişinde korunur.
+[Zhilly-PC](https://github.com/sacriphanius/Zhilly-PC/tree/14618c55a5d162bc8247e80acb0836f8a076d7e9) tabanlı, Türkçe telefon ve tablet asistanı. Android 8.0 ve üzeri için hazırlanmıştır. GitHub Actions çıktısındaki test APK’sı `dev.dotch.zhilly.v2` paketiyle kurulur. V1 ve V2 yan yana çalışabilir. İlk sürümün notları ve eşleştirmesi otomatik aktarılmaz.
 
-## İlk açılış
+## Başlangıç
 
-1. GitHub Actions içindeki **Zhilly Android** çalışmasından **Zhilly-Android** arşivini indir. İçindeki Zhilly.apk test anahtarıyla imzalanır. GitHub her temiz derlemede farklı bir test anahtarı üretebilir.
-2. Bağlan düğmesine dokun ve konuşmak için mikrofon izni ver. Yazılı giriş mikrofon gerektirmez. İlk bağlantıda gösterilen kodu [XiaoZhi](https://xiaozhi.me/) konsolunda **Agents → Add Device** bölümüne gir. Uygulamaya geri dön.
-3. Asistanın dilini ve sesini konsolda seç. Araç çağrıları için MCP desteğini aç. Uygulama ayrı bir OpenAI anahtarı istemez. İnternet ve çalışan bir XiaoZhi hesabı gerekir.
+1. [Actions](https://github.com/dotch1r/zhilly2/actions/workflows/android.yml) sayfasında son başarılı çalışmadan **Zhilly-Android** arşivini indirip içindeki APK’yı kur. Derleme geçici test anahtarıyla imzalanır. Aynı paket kimliğinde farklı imzalı test sürümleri birbirinin üzerine kurulamaz.
+2. **Bağlan** ile sesi aç veya bir mesaj gönder. Eşleştirme kodunu [XiaoZhi](https://xiaozhi.me/) konsolunda **Agents → Add Device** bölümüne gir, ardından geri dön. Konsoldan Türkçe ses ve araç çağrıları için MCP’yi seç. XiaoZhi hizmeti ve internet gerekir.
+3. Gözlere dokunarak konuş, dinlerken dokunarak soruyu gönder veya konuşma sırasında araya gir. **Bitir** sohbeti kapatır. **Sessiz** hoparlörü kapatır. **Ayarlar → Sürekli sohbet** ile yanıttan sonra yeniden dinlemeyi değiştir.
 
-## Kontroller
+## Ses ve yüzen ada
 
-Gözlere dokunarak konuşmayı başlat, dinlerken tekrar dokunarak sorunu bitir. Yanıt sırasında dokunarak araya gir. Bitir ile oturumu sonlandır. Sürekli konuşma açıksa asistan yanıttan sonra tekrar dinler. Yaklaşık 15 saniye sessizlik veya “görüşürüz” konuşmayı bitirir. Sessiz mod hoparlörü kapatır. Yanıt metni kaydırılabilir.
+**Ayarlar → Sesle uyandır → Kelime öğret** yoluyla üç örnek ver. Her istemde yalnızca “Zhilly” de, yarım saniye bekle. Aynı telaffuzu kullan. İstersen başka bir kısa ismi kaydet. Eğitimden sonra ön planda dinleme açılır. Sesli yanıtta uyandırma kelimesini tekrarlayarak veya gözlere dokunarak araya girebilirsin. Test için normal konuşma mesafesinden birkaç kez dene. Yanlış tetiklenirse hassasiyeti düşür veya sessiz bir yerde yeniden öğret.
 
-Yedi tema, gerçek ses düzeyiyle hareket eden çubuklar, yüz ifadeleri ve yerel not defteri bulunur. İsteğe bağlı “Zilli” uyandırması yalnızca ön planda, Android 12+ ve cihaz içi Türkçe tanıma hizmetiyle çalışır. Uygulamayı yeniden başlatınca kapalıdır. Tanıma hizmeti bulunmayan tabletlerde dokunarak başlat.
+Uyandırma, cihazda eğitilen ses özelliklerini zaman ekseninde karşılaştırır. Kimlik doğrulama amacıyla kullanılmaz. Ses kaydı yerine üç örneğin sayısal özellikleri cihazda saklanır. **Ses örneklerini sil** ile temizlenebilir. Mikrofon gürültü azaltma ve yankı engelleme cihaz desteğine bağlıdır.
 
-MCP araçları temayı, ifadeyi ve sessiz modu değiştirir. Pil ve kullanılabilir RAM bilgisini verebilir. Not ekleme ve okuma, uygulama açma, web arama, medya sesi ve zamanlayıcı için ekranda onay gerekir. Başka bir uygulamaya geçildiğinde ses oturumu kapanır. Linux masaüstü, kabuk, ekran otomasyonu, ağ tarama, mesh ve medya düzenleme araçları taşınmadı.
+**Ada** menüsünden çift dokunmalı ada, ada ile uyandırma veya yalnız arka planda uyandırmayı seç. Mikrofon, bildirim ve gerekiyorsa diğer uygulamaların üzerinde gösterme izinlerini verip ana ekrana dön. Ada sürüklenebilir. Tek dokunma genişletir, çift dokunma konuşmayı başlatır, uzun basma uygulamaya döner. Çarpı önce sohbeti, boşta ise servisi kapatır. Bildirimdeki **Durdur** ile arka plan servisini kapatabilirsin. Ön planda uyandırma ayrıca kapatılabilir. Kilitliyken yeni ses oturumu başlamaz. Sürekli dinleme pil tüketir ve üreticinin güç yönetimi servisi durdurabilir.
 
-## Veriler
+## Asistan ve telefon
 
-Uygulama, gerçek MAC yerine rastgele oluşturulmuş yerel bir kimlik kullanır. Zhilly-PC ile uyumlu sanal cihaz profiliyle HTTPS üzerinden api.tenclass.net adresinden eşleştirme ve bağlantı bilgilerini alır. Oturum belirteci bellekte tutulur. Ses ve yazı uzak XiaoZhi hizmetinde işlenir. Notlar yalnızca okuma isteği ekranda onaylanırsa gönderilir. Uygulama arka planda mikrofonu açık tutmaz. Kurulumu sıfırlamak sunucudaki cihaz kaydını silmez.
+- **Gör** kamera veya seçilen görüntüyü yerel ML Kit etiketleme ve Latin harfli metin tanımayla inceler. **Ekranı bir kez oku**, Android’in paylaşım izninden beş saniye sonra tek kare alır. Sonucu incelemek için Zhilly’ye dön. Korumalı ekranlar ve bazı uygulamalar görüntü vermeyebilir.
+- **PDF veya metin belgesi** seçilen PDF’nin ilk 12 sayfasını OCR ile veya düz metni UTF-8 olarak okur. Önizleme en fazla 10.000 karakterdir. Uzun yanıtlar sunucu limitlerine bağlıdır. Düzenlediğin metin yalnızca **Özetle** veya **Açıkla** dediğinde gönderilir. Görüntü ve PDF dosyası doğrudan gönderilmez.
+- **Çevir** sekiz hedef dille çalışır. Mesaj kutusu boşsa konuş, doluysa yazdığını çevir. Sesli mod cümleler halinde çevirir. **Bitir** ile çık.
+- **Hafıza ve karakter** içindeki tarz bilgisi soruya eklenir. Hatırlanacak notları eklemek isteğe bağlıdır. Paylaşımı açtığında kişisel hafıza da normal sorularla birlikte gönderilir. İki alanı boşaltıp kaydederek silebilirsin. Sesli kişiselleştirme veya çeviri ek sunucu isteği nedeniyle gecikme yaratabilir.
+- **Telefon** fener, ekran parlaklığı, medya, alarm, SMS taslağı ve uygulama seçimini içerir. Sesli işlemler için XiaoZhi’nin MCP araçlarını çağırması gerekir. Kontrol istekleri ekranda onaylanır. Mesajın alıcısını ve gönderimini kullanıcı belirler. Otomatik parlaklık, elle değer seçildiğinde kapanır.
+- **Ayarlar → Göz teması** 15 görünüme sahiptir. Gözlere uzun basarak tam ekran masaüstü moduna girip çıkabilirsin.
+
+## Gizlilik ve kapsam
+
+Gerçek MAC yerine rastgele sanal bir kimlik kullanılır. HTTPS üzerinden api.tenclass.net adresinden eşleştirme ve bağlantı bilgileri alınır. Uyanma sonrasında veya elle başlatılan sesli oturumda konuşma XiaoZhi’ye gider. Sohbet geçmişi diske yazılmaz. Birikmiş notlar, profil, uyandırma örnekleri ve ayarlar uygulamanın özel alanındadır. Linux kabuğu, ağ tarama, masaüstü otomasyonu ve harici kart entegrasyonu bulunmaz.
 
 ## Derleme
 
@@ -30,8 +39,8 @@ git -C codec checkout 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5
 gradle testDebugUnitTest assembleDebug
 ```
 
-İş akışı protokol ve 16/24 kHz Opus testlerini çalıştırır, APK imzasını doğrular, ardından Android 14 emülatöründe açılış, tema, yatay görünüm ve not ekranlarını kontrol eder. Canlı hesap ve mikrofon testi ayrıca yapılmalıdır.
+İş akışı protokol, sentetik ses şablonu ve 16/24 kHz Opus testlerini çalıştırır, APK imzasını doğrular, ardından Android 14 emülatöründe açılış, menüler, tema değişimi, yatay görünüm, masaüstü modu, notlar ve yüzen servisi kontrol eder. Canlı hesap ve mikrofon testi ayrıca yapılmalıdır.
 
 ## Katkılar
 
-Zhilly-PC © sacriphanius, GPLv3. Bu Android uyarlaması GPLv3 kapsamında dağıtılır. XiaoZhi protokol davranışı Zhilly-PC'nin identity, ota_auth, ws_client ve MCP modüllerinden uyarlanmıştır. Kodlayıcı [Concentus](https://github.com/lostromb/concentus) (BSD), ağ istemcisi OkHttp (Apache 2.0). Lisanslar uygulamadaki Ayarlar menüsündedir.
+Zhilly-PC © sacriphanius, GPLv3. Bu Android uyarlaması GPLv3 kapsamında dağıtılır. XiaoZhi protokol davranışı Zhilly-PC'nin identity, ota_auth, ws_client ve MCP modüllerinden uyarlanmıştır. Kodlayıcı [Concentus](https://github.com/lostromb/concentus) (BSD), ağ istemcisi OkHttp (Apache 2.0). Google ML Kit (metin tanıma ve görüntü etiketleme) için [kullanım koşulları](https://developers.google.com/ml-kit/terms) geçerlidir. Lisanslar uygulamadaki Ayarlar menüsündedir.

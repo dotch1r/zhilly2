@@ -85,6 +85,7 @@ public class Island extends Service implements Host {
     public Tools tools(){return tools;}
     public String mode(){return mode;}
     public boolean visible(){return attached && !getSystemService(KeyguardManager.class).isKeyguardLocked();}
+    public boolean canInterrupt(){return listen && working;}
     public Session current(){return session;}
     public void skin(int n){prefs().edit().putInt("theme",n).apply();if(attached)caption.setTextColor(accent());}
     public void setQuiet(boolean q){prefs().edit().putBoolean("quiet",q).apply();if(q && session!=null)session.muteNow();}
@@ -109,7 +110,7 @@ public class Island extends Service implements Host {
             tools.dismiss();remove();return;
         }
         if(show && !attached && Settings.canDrawOverlays(this))attach();
-        if(listen && cpu!=null && !cpu.isHeld())cpu.acquire();
+        if(working && listen && cpu!=null && !cpu.isHeld())cpu.acquire();
         later();
     }
     private void later(){

@@ -17,6 +17,7 @@ interface Host {
     boolean visible();
     Tools tools();
     default String translation(){return "";}
+    default boolean canInterrupt(){return false;}
     default boolean quiet(){return prefs().getBoolean("quiet",false);}
     default boolean continuous(){return prefs().getBoolean("continuous",true);}
     default String details(){

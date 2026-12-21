@@ -26,6 +26,7 @@ public class MainActivity extends Activity implements Host {
     public Session current(){return session;}
     public String mode(){return mode;}
     public String translation(){return lang;}
+    public boolean canInterrupt(){return wake.enabled && visible;}
     public boolean visible(){return visible;}
     void analyze(String text){
         finishSession("");document=true;begin(text);
@@ -191,7 +192,7 @@ public class MainActivity extends Activity implements Host {
         prefs.edit().putInt("theme",theme).apply();face.invalidate();
     }
     public void state(String next,String title) {
-        mode=next; status.setText(lang.isEmpty()?title:lang+"  ·  "+title);
+        mode=next; status.setText(lang.isEmpty() || title.contains("  ·  ")?title:lang+"  ·  "+title);
         if(desk && next.equals("pair"))desktop(false);
         shortcuts.setVisibility(body.getHeight()<dp(284)||next.equals("pair")?View.GONE:View.VISIBLE);
         boolean busy=next.equals("connecting") || next.equals("pair");
@@ -264,7 +265,7 @@ public class MainActivity extends Activity implements Host {
         state("idle",error.isEmpty()?"Hazır":"Bağlantı durdu");
         if(!error.isEmpty()) { message.setText(error); }
         else if(pairing || message.length()==0) welcome();
-        if(visible && error.isEmpty() && !pairing) wake.restart();
+        if(visible && !pairing) wake.restart();
     }
     @Override protected void onPause(){
         visible=false; wake.stop();

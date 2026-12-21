@@ -24,6 +24,21 @@ final class Session extends WebSocketListener implements Voice.Callback {
     private boolean ready, sleep, ignoreAudio, speaking;
     private int turn;
     private String replay;
+    private final Listener barge=new Listener();
+    private void listenForInterruption(){
+        if(!app.canInterrupt() || document || prompt!=null)return;
+        int started=turn;
+        ui.postDelayed(()->{
+            if(closed || turn!=started || !app.canInterrupt() || !app.mode().equals("speaking"))return;
+            try{
+                Keyword k=Keyword.load(Wake.file((android.content.Context)app));
+                float limit=app.prefs().getFloat("sensitivity",1)*.87f;
+                barge.start(v->k.matches(v,limit),v->{
+                    if(!closed && started==turn && app.canInterrupt())interrupt(null);
+                },()->{});
+            }catch(IOException ignored){}
+        },360);
+    }
     boolean document;
     private String context(String text) {
         String lang=app.translation();
@@ -152,7 +167,7 @@ final class Session extends WebSocketListener implements Voice.Callback {
                 switch(state) {
                     case "start" -> {
                         turn++; speaking=true; ignoreAudio=false; sound.stopMic();
-                        reply.setLength(0); deadline(60);
+                        reply.setLength(0); deadline(60);listenForInterruption();
                         app.state("speaking",app.quiet()?"Yanıt yazıyor…":"Konuşuyor");
                     }
                     case "sentence_start" -> {
@@ -171,7 +186,7 @@ final class Session extends WebSocketListener implements Voice.Callback {
                         int completed=turn;
                         sound.drain(()->{
                             if(closed || completed!=turn) return;
-                            app.emotion("neutral");
+                            barge.stop();app.emotion("neutral");
                             replay=null;
                             if(sleep || prompt!=null || (!app.continuous() && app.translation().isEmpty())) app.finishSession("");
                             else begin();
@@ -199,7 +214,7 @@ final class Session extends WebSocketListener implements Voice.Callback {
     }
     void interrupt(String text) {
         if(!ready || closed) return;
-        turn++; sleep=false; ignoreAudio=true; speaking=false; sound.stopMic(); sound.flush();
+        barge.stop();turn++; sleep=false; ignoreAudio=true; speaking=false; sound.stopMic(); sound.flush();
         write(obj("session_id",sid,"type","abort"));
         prompt=text;replay=null;
         begin();
@@ -222,7 +237,7 @@ final class Session extends WebSocketListener implements Voice.Callback {
         closed=true;
         ui.removeCallbacksAndMessages(null);
         if(call!=null) call.cancel();
-        sound.close();
+        barge.stop();sound.close();
         if(socket!=null) {
             if(ready) socket.close(1000,"standby"); else socket.cancel();
         }

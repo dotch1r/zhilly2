@@ -70,7 +70,7 @@ final class Wake {
                 if(k.refs.size()<3){sample(k,name);return;}
                 try{
                     k.save(file(a));a.prefs.edit().putString("wakeName",name).apply();
-                    record.dismiss();enable();a.toast("Hazır. “"+name+"” diyebilirsin.");
+                    record.dismiss();ui.post(this::enable);a.toast("Hazır. “"+name+"” diyebilirsin.");
                 }catch(IOException ex){record.dismiss();a.toast("Örnekler kaydedilemedi.");}
             },()->{record.dismiss();a.toast("Mikrofona erişilemedi.");});
             ui.postDelayed(()->{if(training)record.setMessage("Örnek "+(k.refs.size()+1)+" / 3\n\nŞimdi “"+name+"” de ve sus.");},320);
