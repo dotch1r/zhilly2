@@ -3,15 +3,35 @@ set -euo pipefail
 mkdir -p screenshots
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 sudo chmod 666 /dev/kvm
-sdkmanager "system-images;android-34;default;x86_64" > /dev/null
+sdkmanager --install "emulator" "platform-tools" "system-images;android-34;default;x86_64" >/dev/null
 echo no | avdmanager create avd -n zhilly -k "system-images;android-34;default;x86_64" --device pixel_5 --force
-emulator -avd zhilly -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-trap 'adb logcat -b crash -d || true; tail -20 /tmp/emulator.log; adb emu kill || true' EXIT
-timeout 120 adb wait-for-device
-for i in {1..100}; do
-    if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+adb start-server
+emulator -version
+emulator -list-avds
+cleanup(){
+    tail -35 /tmp/emulator.log || true
+    timeout 5 adb logcat -b crash -d || true
+    timeout 5 adb emu kill || true
+}
+trap cleanup EXIT
+booted=false
+for gpu in swiftshader software; do
+    emulator @zhilly -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" -camera-back none -camera-front none -memory 2048 -cores 2 >>/tmp/emulator.log 2>&1 &
+    pid=$!
+    for i in {1..65}; do
+        if ! kill -0 "$pid" 2>/dev/null; then tail -30 /tmp/emulator.log; break; fi
+        if timeout 3 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then booted=true;break; fi
+        sleep 2
+    done
+    if "$booted"; then break; fi
+    kill "$pid" 2>/dev/null || true
     sleep 2
 done
+"$booted" || exit 1
+adb shell wm dismiss-keyguard
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82
 adb install Zhilly.apk
 adb shell am start -W -n dev.dotch.zhilly/.MainActivity

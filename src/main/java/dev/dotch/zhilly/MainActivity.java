@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
         stop.setEnabled(session!=null);stop.setAlpha(session==null?.42f:1);
         primary.setText(switch(next) {
             case "connecting","pair" -> "İptal";
-            case "listening" -> "Yanıtla";
+            case "listening" -> "Gönder";
             case "thinking","speaking" -> "Sözünü kes";
             default -> prefs.getBoolean("paired",false)?"Konuş":"Bağlan";
         });
@@ -218,13 +218,13 @@ public class MainActivity extends Activity {
         state("idle",error.isEmpty()?"Hazır":"Bağlantı durdu");
         if(!error.isEmpty()) { message.setText(error); }
         else if(pairing || message.length()==0) welcome();
-        if(visible && error.isEmpty()) wake.restart();
+        if(visible && error.isEmpty() && !pairing) wake.restart();
     }
     @Override protected void onPause(){
         visible=false; wake.stop();
         resumePair=mode.equals("pair");
         if(session!=null) {
-            if(resumePair) { session.close(); session=null; }
+            if(resumePair) { session.close(); session=null; root.setKeepScreenOn(false); }
             else finishSession("");
         }
         super.onPause();
