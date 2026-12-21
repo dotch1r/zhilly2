@@ -3,10 +3,11 @@ set -euo pipefail
 mkdir -p screenshots
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 sudo chmod 666 /dev/kvm
+sudo apt-get update -qq
+sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxrandr2 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxdamage1
 sdkmanager --install "emulator" "platform-tools" "system-images;android-34;default;x86_64" >/dev/null
 echo no | avdmanager create avd -n zhilly -k "system-images;android-34;default;x86_64" --device pixel_5 --force
 adb start-server
-emulator -version
 emulator -list-avds
 cleanup(){
     tail -35 /tmp/emulator.log || true
@@ -32,7 +33,8 @@ adb shell wm dismiss-keyguard
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb shell input keyevent 82
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 adb install Zhilly.apk
 adb shell am start -W -n dev.dotch.zhilly/.MainActivity
 sleep 3
